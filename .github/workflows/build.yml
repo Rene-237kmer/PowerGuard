@@ -14,11 +14,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - name: Find project (unzips if needed)
+      - name: Unzip fixed project
         run: |
-          Z=$(find . -maxdepth 1 -name "*.zip" | head -1)
-          if [ -n "$Z" ]; then unzip -oq "$Z"; fi
-          D=$(dirname "$(find . -name settings.gradle.kts | head -1)")
+          mkdir -p work
+          Z=$(ls PowerGuard-Fixed*.zip | head -1)
+          unzip -oq "$Z" -d work
+          D=$(dirname "$(find work -name settings.gradle.kts | head -1)")
           echo "PROJ=$D" >> $GITHUB_ENV
       - name: Build
         run: gradle assembleDebug
@@ -26,4 +27,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: PowerGuard-APK
-          path: "**/app-debug.apk"
+          path: work/**/app/build/outputs/apk/debug/app-debug.apk
